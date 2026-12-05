@@ -13,17 +13,33 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from core.params import (SimParams, LASERS, SKIN_TYPES, HAIR_COLORS, PARAM_TABLE,
-                         LASER_SOURCE, mua_melanin, mua_skin_baseline)
-from core.sources import SOURCES
-from core import analysis as A
-from core import thermal as TH
-from core import validation as V
-from core import spectra as SP
-
 st.set_page_config(page_title="Mô phỏng nhiệt laser triệt lông", page_icon="🔬", layout="wide")
+
+# Đảm bảo Python tìm thấy thư mục core/ nằm cạnh app.py (cần trên Streamlit Cloud)
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+_need = ["__init__.py", "params.py", "sources.py", "thermal.py", "analysis.py", "validation.py", "spectra.py"]
+_missing = [f for f in _need if not (ROOT / "core" / f).exists()]
+if _missing:
+    st.error("❌ Thiếu thư mục **core/** hoặc file bên trong, nằm cạnh app.py trên GitHub.\n\n"
+             f"Đang tìm trong: `{ROOT / 'core'}`\n\nFile còn thiếu: " + ", ".join(f"`core/{f}`" for f in _missing) +
+             "\n\nHãy tải lên đúng cấu trúc: `app.py`, `requirements.txt` và thư mục `core/` (7 file).")
+    st.stop()
+
+from core.params import (SimParams, LASERS, SKIN_TYPES, HAIR_COLORS, PARAM_TABLE,  # noqa: E402
+                         LASER_SOURCE, mua_melanin, mua_skin_baseline)
+from core.sources import SOURCES  # noqa: E402
+from core import analysis as A  # noqa: E402
+from core import thermal as TH  # noqa: E402
+from core import validation as V  # noqa: E402
+from core import spectra as SP  # noqa: E402
 
 LASER_COLORS = {"Ruby 694 nm": "#d62728", "Alexandrite 755 nm": "#ff7f0e",
                 "Diode 800 nm": "#9467bd", "Nd:YAG 1064 nm": "#1f77b4"}
